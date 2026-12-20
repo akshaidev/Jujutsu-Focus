@@ -1,260 +1,61 @@
-# Jujutsu Focus 📱⚡
+# Jujutsu Focus
 
-A gamified productivity app inspired by Jujutsu Kaisen's cursed energy system. Track your focus time vs leisure time using a dynamic balance mechanic that rewards consistent productivity.
-
-## Core Concept
-
-The app uses **Cursed Energy (CE)** as a currency that rises when you focus (study/work) and falls when you take leisure (gaming/breaks). The goal is to maintain a positive CE balance to build streaks and unlock special abilities.
-
----
+A minimal, gamified focus timer inspired by *Jujutsu Kaisen*. Earn **Cursed Energy (CE)** by focusing, spend it on leisure, and stay out of debt.
 
 ## Features
 
-### 🔮 Cursed Energy (CE) Balance
+- **Focus & Leisure Timer**: Start a **Focus** session (`+1.0 CE/min`) or **Leisure** session (`-1.0 CE/min`). Active sessions continue tracking elapsed time even when the app is backgrounded or closed.
+- **Debt System**: Dropping below `0 CE` slows your focus earning rate (`0.5 CE/min` at `-5 CE` or lower, `0.25 CE/min` at `-10 CE` or lower).
+- **Safe Break**: While out of debt (and not in a Binding Vow), focusing earns Safe Break time (`1s` per `5s` of focus, up to `60 min/day`, resetting at midnight). Leisure uses Safe Break before spending CE, with an audio warning before it runs out.
+- **Streaks & RCT**: End consecutive days with a higher CE balance than the previous day to build a streak. Active streaks earn **Negative CE (NCE)** (`0.5/min` while focusing) and grant **1 RCT Credit** every 3 days. Spend an RCT credit while in debt to purify debt using your NCE.
+- **Binding Vow**: Once per day while in debt, sign a 24-hour vow for a `+0.5 CE/min` boost and grace time (`0.2s` per focus second) that shields leisure. Reach `0 CE` within 24 hours to clear the vow with a bonus—or fail and take increased debt plus a 6-hour vow cooldown.
+- **Daily Sleep Log**: Log your sleep once a day on launch for bonus CE (`+10 CE` for 1–5h, `+20 CE` for 6–8h, `+15 CE` for 9+h).
+- **In-App Guide & History**: Access the *Tome of Cursed Focus* guide and your activity log from the dashboard. Uses server-time sync to prevent device clock tampering.
 
-The central mechanic of the app. Your CE balance changes based on your activities:
+## Install on Your Phone
 
-| Activity | Effect |
-|----------|--------|
-| **Focus Mode** | +1.0 CE per minute (base rate) |
-| **Leisure Mode** | -1.0 CE per minute |
+### Option 1: Expo Go (Quickest)
 
-**Debt Penalties** - When your balance goes negative:
-| Debt Level | Focus Earning Rate |
-|------------|-------------------|
-| 0 to -5 CE | 1.0 CE/min (normal) |
-| -5 to -10 CE | 0.5 CE/min (reduced) |
-| Below -10 CE | 0.25 CE/min (heavily reduced) |
+No native build required. Make sure your phone and computer are on the same Wi-Fi network.
 
----
+1. Install **Expo Go** on [iOS](https://apps.apple.com/app/expo-go/id982107779) or [Android](https://play.google.com/store/apps/details?id=host.exp.exponent).
+2. Clone the repository and install dependencies:
+   ```bash
+   git clone https://github.com/akshaidev/Jujutsu-Focus.git
+   cd Jujutsu-Focus
+   npm install
+   ```
+3. Start the dev server:
+   ```bash
+   npx expo start
+   ```
+4. Scan the QR code with your **iPhone Camera** or the **Expo Go** app on Android.
 
-### 🔥 Streaks
+### Option 2: Standalone App (EAS Build)
 
-Streaks reward consistent productivity:
+Build an installable app using Expo Application Services (`eas-cli`):
 
-- **How to earn**: End the day with a higher CE balance than the previous day
-- **Streak counter**: Shows consecutive days of positive progress
-- **Streak bonus**: Earn **0.5 NCE per minute** while focusing (only when streak > 0)
-- **RCT Credits**: Every **3 streak days** grants 1 RCT credit
+- **Android (APK):**
+  ```bash
+  npx eas-cli build -p android --profile preview
+  ```
+  Open the build link on your phone to download and install the APK.
 
----
+- **iOS:**
+  ```bash
+  npx eas-cli build -p ios --profile preview
+  ```
+  *(Requires an Apple Developer account for device installation.)*
 
-### ⚡ Negative Cursed Energy (NCE)
+> If you have Android Studio or Xcode set up locally, you can also run `npm run android` or `npm run ios`.
 
-NCE is a secondary resource earned only through streaks:
+## How to Use
 
-- **Earning rate**: 0.5 NCE per minute while focusing (requires active streak)
-- **Usage**: Convert to positive CE using RCT (see below)
-- **Not affected by**: Binding vows or debt level
+1. **Log Sleep** when prompted on launch to start the day with bonus CE (or dismiss it).
+2. Tap **Focus** when studying or working to earn CE and build Safe Break time.
+3. Tap **Leisure** when taking a break—Safe Break time is consumed first before any CE is spent.
+4. Tap **Stop** when your session ends. Use the **Guide** and **History** buttons on the dashboard to review mechanics or past sessions.
 
----
+## License
 
-### 💚 Reverse Cursed Technique (RCT)
-
-A healing ability that converts NCE into positive CE:
-
-- **Requirement**: 1 RCT credit + at least 1 NCE
-- **Effect**: Converts all accumulated NCE into positive CE
-- **Credit source**: Earned every 3 days of streak
-
-**RCT Button shows when**: You have RCT credits available and NCE > 0
-
----
-
-### ⛓️ Binding Vow
-
-A high-risk, high-reward mechanic for escaping debt:
-
-#### Signing a Vow
-- **Requirement**: Must be in debt (negative CE)
-- **Limit**: 1 vow per day
-- **Confirmation**: Scary modal with acknowledgment checkbox
-
-#### Active Vow Benefits
-- **Boosted earning rate**: +0.5 CE/min added to base rate
-- **Grace time earned**: 0.2 seconds per second of focus time
-- **Grace time protection**: Leisure time consumes grace instead of CE
-
-#### Vow Completion
-- **Success**: Clear your debt (reach CE ≥ 0) within 24 hours
-- **Bonus**: Unused grace time converts to CE
-
-#### Vow Failure (24hr expires while in debt)
-- **Penalty**: Debt increases by MAX(original debt, current debt)
-- **Cooldown**: Binding vow disabled for 6 hours
-- **Applied on**: App load or during focus session
-
-#### UI States
-| State | Button Text | Subtitle |
-|-------|------------|----------|
-| Available | "Sign Binding Vow" | "+0.5 CE/min boost..." |
-| Used today | "Limit Reached" | "1 vow per day, come back tomorrow" |
-| Penalty period | "Vow Recoiled" | "Available in HH:MM" (countdown) |
-| Active | Shows timers | Grace Time + Time Left |
-
----
-
-### 😴 Sleep Log
-
-Daily sleep tracking that rewards rest:
-
-| Hours Slept | CE Reward |
-|-------------|-----------|
-| 1-5 hours | +10 CE |
-| 6-8 hours | +20 CE |
-| 9+ hours | +15 CE |
-
-- **Modal appears**: Once per day on app open
-- **Can dismiss**: If you don't want to log
-- **Server time validated**: Cannot be exploited by changing device time
-
----
-
-### 📊 Dashboard
-
-The main screen displays:
-- **Status Pills**: Streak days, NCE balance, RCT credits
-- **Balance Display**: Current CE with earning rate indicator
-- **Session Timer**: Active when focusing or in leisure (shows session + daily totals)
-- **Control Buttons**: Focus / Leisure toggle buttons
-- **RCT Button**: When available, shows conversion preview
-- **Binding Vow Widget**: When in debt or vow active
-
----
-
-### 📖 Grimoire (Scriptures)
-
-In-app guide explaining game mechanics using Jujutsu Kaisen terminology:
-- Cursed Energy (CE)
-- Debt (The Curse)
-- Streaks (Heavenly Gift)
-- RCT (Purification)
-- Binding Vows
-
-Also includes **Cursed History** tab showing activity log.
-
----
-
-## Anti-Cheat System
-
-The app uses **server time validation** to prevent device time manipulation:
-
-### How It Works
-1. On app startup, fetches time from fast CDN endpoints (Google, Cloudflare)
-2. Calculates offset between device time and server time
-3. All time-sensitive calculations use server-adjusted time
-
-### Protected Features
-- ✅ Daily streak calculations
-- ✅ Sleep log (can't claim twice)
-- ✅ Binding vow 24hr countdown
-- ✅ Penalty period 6hr cooldown
-- ✅ Daily counter resets
-
-### Time Endpoints (in order)
-1. `google.com/generate_204` (~50ms)
-2. `1.1.1.1/cdn-cgi/trace` (~80ms)
-3. `cloudflare.com/cdn-cgi/trace` (backup)
-
----
-
-## Technical Architecture
-
-### File Structure
-```
-client/
-├── App.tsx                 # Root navigation setup
-├── screens/
-│   ├── DashboardScreen.tsx # Main productivity screen
-│   ├── GrimoireScreen.tsx  # Scriptures + History
-│   ├── HomeScreen.tsx      # Tab container
-│   └── ProfileScreen.tsx   # User profile
-├── components/
-│   ├── BalanceDisplay.tsx      # CE balance with animation
-│   ├── BindingVowWidget.tsx    # Vow status + signing
-│   ├── BindingVowConfirmModal  # Scary confirmation modal
-│   ├── ControlButton.tsx       # Focus/Leisure buttons
-│   ├── SessionTimer.tsx        # Active session display
-│   ├── SleepLogModal.tsx       # Daily sleep input
-│   ├── RCTButton.tsx           # NCE conversion button
-│   ├── StatusPill.tsx          # Streak/NCE/RCT indicators
-│   ├── CursedGuide.tsx         # In-app guide modal
-│   ├── CursedLog.tsx           # Activity history modal
-│   └── GlassCard.tsx           # Glassmorphism card
-├── hooks/
-│   ├── useGameState.ts         # Context wrapper
-│   └── useGameStateInternal.ts # Core game logic
-├── utils/
-│   └── timeService.ts          # Server time sync
-└── constants/
-    └── theme.ts                # Colors, spacing, typography
-```
-
-### State Management
-All game state is managed in `useGameStateInternal.ts` and persisted to `AsyncStorage`.
-
-#### GameState Interface
-```typescript
-interface GameState {
-  balance: number;              // Current CE
-  nceBalance: number;           // Negative CE
-  streakDays: number;           // Consecutive days
-  rctCredits: number;           // Heal charges
-  vowState: VowState;           // Binding vow status
-  totalStudySeconds: number;    // All-time focus
-  totalGamingSeconds: number;   // All-time leisure
-  dailyStudySeconds: number;    // Today's focus
-  dailyGamingSeconds: number;   // Today's leisure
-  logs: LogEntry[];             // Activity history
-  lastSleepDate: string | null; // Sleep tracking
-  lastBalanceDate: string | null;
-  lastBalance: number;
-  lastDailyResetDate: string | null;
-}
-```
-
----
-
-## Design System
-
-### Theme
-- Dark mode with purple/violet accents
-- Glassmorphism effects on cards
-- Smooth timing-based animations (Apple UI style)
-
-### Colors
-| Token | Usage |
-|-------|-------|
-| `cursedEnergy` | Focus/positive states |
-| `debt` | Negative balance, vow danger |
-| `success` | Streaks, rewards |
-| `textSecondary` | Muted text |
-
-### Animations
-All animations use `react-native-reanimated` with `withTiming` and `Easing` functions (no spring bounce).
-
----
-
-## Running the App
-
-```bash
-# Install dependencies
-npm install
-
-# Start Expo dev server
-npm run expo:dev
-
-# Or specific platform
-npm run android
-npm run ios
-```
-
----
-
-## Building
-
-```bash
-# EAS Build (production)
-eas build --platform android
-eas build --platform ios
-```
+[Apache License 2.0](LICENSE.txt)
